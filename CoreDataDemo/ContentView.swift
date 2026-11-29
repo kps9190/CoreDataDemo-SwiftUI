@@ -31,6 +31,10 @@ struct ContentView: View {
                         addproduct()
                     }
                     Spacer()
+                    NavigationLink(destination: resultView(name: name, viewContext: viewContext)) {
+                        Text("검색")
+                    }
+                    Spacer()
                     Button("지우기") {
                         name = ""
                         quantity = ""
@@ -84,7 +88,40 @@ struct ContentView: View {
             saveContext()
         }
     }
+    
 }
+struct resultView: View {
+    var name: String
+    var viewContext: NSManagedObjectContext
+    
+    @State var matches: [Product]?
+    
+    var body: some View {
+        return VStack {
+            
+            List {
+                ForEach(matches ?? []) {
+                    match in
+                    HStack {
+                        Text(match.name ?? "찾을 수 없음")
+                        Spacer()
+                        Text(match.quantity ?? "찾을 수 없음")
+                    }
+                }
+            }
+            .navigationTitle("검색 결과")
+        }
+        .task {
+            let fetchRequest: NSFetchRequest<Product> = Product.fetchRequest()
+            fetchRequest.entity = Product.entity()
+//            얘는 한국어 해석이 불가함.
+            fetchRequest.predicate = NSPredicate(format: "name CONTAINS %@", name)
+            matches = try? viewContext.fetch(fetchRequest)
+        }
+    }
+}
+
+
 
 
 #Preview {
